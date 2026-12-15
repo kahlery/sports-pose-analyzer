@@ -1,0 +1,16 @@
+device: mps  |  video: 1080x1920 @ 60.0fps
+processed 670 frames in 33.2s (20.2 fps)
+
+=== summary ===
+  left_elbow       ROM  79.4°  [ 98.4–177.8]  reps 10  cadence 53.7/min
+  right_elbow      ROM  77.6°  [101.4–179.0]  reps 10  cadence 53.7/min
+  left_shoulder    ROM 133.0°  [ 16.1–149.1]  reps 10  cadence 53.7/min
+  right_shoulder   ROM 129.8°  [ 18.5–148.2]  reps 10  cadence 53.7/min
+  left_hip         ROM  29.0°  [146.4–175.5]  reps 10  cadence 53.7/min
+  right_hip        ROM  22.8°  [155.6–178.4]  reps 12  cadence 64.5/min
+  left_knee        ROM  17.5°  [161.8–179.3]  reps 20  cadence 107.5/min
+  right_knee       ROM  15.2°  [164.2–179.4]  reps 21  cadence 112.8/min
+
+outputs written to: out/
+  - metrics.json, angles.csv, angles.png
+  - annotated.mp4

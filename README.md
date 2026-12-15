@@ -15,6 +15,43 @@ video ──► YOLO-pose (detect person → 17 COCO keypoints) ──► joint 
                                                       └──► skeleton overlay video
 ```
 
+## Demo / Results
+
+Run on a real 11-second clip of a person doing jumping jacks (full body, outdoors).
+
+![Annotated frame](docs/annotated_frame.jpg)
+
+*Annotated output frame: COCO-17 skeleton overlay with live per-joint angle readouts
+(shoulders, elbows, hips, knees) and a frame/time/person-count HUD, captured mid-rep.*
+
+![Joint angles over time](docs/angles_chart.png)
+
+*Per-frame joint angles over the clip. The shoulder and elbow signals oscillate once
+per jumping jack — the periodicity the rep counter locks onto.*
+
+Console summary for this clip (`analyzer analyze examples/demo_source.mp4 --out out/`):
+
+```
+device: mps  |  video: 1080x1920 @ 60.0fps
+processed 670 frames in 33.2s (20.2 fps)
+
+=== summary ===
+  left_elbow       ROM  79.4°  [ 98.4–177.8]  reps 10  cadence 53.7/min
+  right_elbow      ROM  77.6°  [101.4–179.0]  reps 10  cadence 53.7/min
+  left_shoulder    ROM 133.0°  [ 16.1–149.1]  reps 10  cadence 53.7/min
+  right_shoulder   ROM 129.8°  [ 18.5–148.2]  reps 10  cadence 53.7/min
+  left_hip         ROM  29.0°  [146.4–175.5]  reps 10  cadence 53.7/min
+  right_hip        ROM  22.8°  [155.6–178.4]  reps 12  cadence 64.5/min
+  left_knee        ROM  17.5°  [161.8–179.3]  reps 20  cadence 107.5/min
+  right_knee       ROM  15.2°  [164.2–179.4]  reps 21  cadence 112.8/min
+```
+
+The shoulders swing through ~130° of range at 10 reps — exactly the arm raise/lower of
+a jumping jack — while the knees stay near full extension with a small ROM, as expected.
+
+Demo clip: ["Performing jumping jacks near the ocean"](https://commons.wikimedia.org/wiki/File:Performing_jumping_jacks_near_the_ocean-2yKNwBzs3eU.webm)
+by THE BODY GUIDE, via Wikimedia Commons, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
 ## Why this stack
 
 - **Ultralytics YOLO-pose** for pose estimation — a single, modern, well-maintained
