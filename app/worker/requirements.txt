@@ -1,0 +1,6 @@
+# Worker-only web dependencies.
+# torch, ultralytics, opencv-python and numpy are pulled in by installing the
+# repo-root `analyzer` package (pip install .), so they are intentionally NOT
+# duplicated here.
+fastapi>=0.111
+uvicorn[standard]>=0.30
