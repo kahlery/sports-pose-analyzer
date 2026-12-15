@@ -135,6 +135,27 @@ tests/           unit tests for the geometry layer
 examples/        synthetic sample-video generator
 ```
 
+## Known limitations
+
+- **Rep counting is amplitude-sensitive on low-ROM joints.** The counter locks onto
+  the dominant oscillation via hysteresis mean-crossing, which is reliable on
+  high-amplitude signals (in the demo the shoulders/elbows correctly report 10 reps
+  for 10 jumping jacks) but over-counts on small-range joints — the knees report
+  ~20 reps because minor dips cross the (amplitude-scaled) band twice per cycle.
+  A fix would gate reps behind a per-joint minimum ROM, or derive the fundamental
+  period from autocorrelation / FFT rather than threshold crossings.
+- **Single-subject assumption.** The "main athlete" is picked as the largest-area
+  detection per frame, with no tracking. In multi-person scenes identity can jump
+  between people frame to frame; temporal tracking (e.g. ByteTrack) would fix this.
+- **2D angles, camera-dependent.** Angles are measured in image space, so they are
+  sensitive to viewpoint and foreshortening — a knee angle off-axis to the camera
+  is not the true anatomical angle. A 3D pose lift would make angles viewpoint-robust.
+- **No smoothing of occluded keypoints.** Low-confidence keypoints yield NaN angles
+  (correctly skipped in stats) rather than being interpolated, so briefly occluded
+  joints leave gaps in the time series.
+- **Pretrained COCO model.** Detection quality follows YOLO's COCO training
+  distribution; unusual framing, heavy motion blur, or sports gear can degrade it.
+
 ## Possible extensions
 
 - Per-sport metric presets (e.g. ski edge-angle, squat depth) on top of the raw angles.
