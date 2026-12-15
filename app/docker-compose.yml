@@ -1,0 +1,71 @@
+# Carve — full stack: postgres + analysis worker + Go API + SvelteKit frontend.
+# Copy .env.example to .env, then:  docker compose up --build
+name: carve
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    # Build context is the REPO ROOT so the image can `pip install .` and reuse
+    # the local `analyzer` package.
+    build:
+      context: ..
+      dockerfile: app/worker/Dockerfile
+    environment:
+      CARVE_DEVICE: cpu
+    volumes:
+      - media:/media
+    expose:
+      - "9000"
+    ports:
+      - "9000:9000"
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET}
+      WORKER_URL: http://worker:9000
+      MEDIA_DIR: /media
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN}
+      PORT: "8080"
+    volumes:
+      - media:/media
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      worker:
+        condition: service_started
+
+  # The frontend is built by a separate effort; this entry lets the whole stack
+  # come up once that image exists. It may not build until then — that is fine.
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      PUBLIC_API_URL: ${PUBLIC_API_URL}
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  media:
+  pgdata:

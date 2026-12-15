@@ -19,3 +19,13 @@ examples/*.mp4
 .DS_Store
 .idea/
 .vscode/
+
+# app working dirs
+out_*/
+notes
+app/backend/media/
+app/worker/__pycache__/
+app/frontend/node_modules/
+app/frontend/.svelte-kit/
+app/frontend/build/
+app/**/.env
