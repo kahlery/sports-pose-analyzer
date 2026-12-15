@@ -39,8 +39,9 @@ package (YOLO-pose + joint-angle geometry).
   package — the pose code is not duplicated.
 - **postgres**: `users`, `videos`, `analyses` (migrations run on backend
   startup; `pgcrypto` + `citext` enabled).
-- **frontend** (SvelteKit): built separately; talks to the backend at
-  `PUBLIC_API_URL`.
+- **frontend** (SvelteKit, Node adapter): the ski-themed UI — auth, dashboard,
+  upload, and the annotated player with metric cards and charts. Talks to the
+  backend from the browser at `PUBLIC_API_URL`; the JWT lives in `localStorage`.
 
 ## Run the whole stack
 
@@ -57,9 +58,8 @@ docker compose up --build
 The worker image downloads the `yolo11n-pose.pt` model at runtime and runs on
 CPU inside the container. The first analysis of a session is therefore slower.
 
-> The `frontend` service is finalized by the frontend effort; if its image is
-> not ready yet, bring the rest up with
-> `docker compose up --build postgres worker backend`.
+To bring up only the backend stack (without the frontend), run
+`docker compose up --build postgres worker backend`.
 
 ## API (summary)
 
@@ -105,3 +105,21 @@ go run .
 ```
 
 Migrations are applied automatically on startup.
+
+### Frontend
+
+SvelteKit (Svelte 5 + TypeScript, Vite), using `@sveltejs/adapter-node`. It
+reads `PUBLIC_API_URL` (default `http://localhost:8080`) and stores the JWT in
+`localStorage`.
+
+```bash
+cd app/frontend
+npm install
+npm run dev        # dev server on http://localhost:5173
+```
+
+Other scripts: `npm run build` (production build), `npm run preview` (serve the
+build locally), `npm run check` (svelte-check / type check).
+
+In production the `frontend` service builds the app and serves it with
+`node build` on port 5173 — brought up as part of `docker compose up`.

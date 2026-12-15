@@ -54,13 +54,15 @@ services:
       worker:
         condition: service_started
 
-  # The frontend is built by a separate effort; this entry lets the whole stack
-  # come up once that image exists. It may not build until then — that is fine.
+  # SvelteKit app (Node adapter). Built to static server output and served with
+  # `node build`; talks to the backend at PUBLIC_API_URL from the browser.
   frontend:
     build:
       context: ./frontend
     environment:
       PUBLIC_API_URL: ${PUBLIC_API_URL}
+      HOST: 0.0.0.0
+      PORT: "5173"
     ports:
       - "5173:5173"
     depends_on:
