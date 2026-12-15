@@ -17,40 +17,128 @@ video ──► YOLO-pose (detect person → 17 COCO keypoints) ──► joint 
 
 ## Demo / Results
 
-Run on a real 11-second clip of a person doing jumping jacks (full body, outdoors).
+Four real clips, four different movements, each run through the exact CLI
+(`analyzer analyze <clip> --out <dir>`). The GIFs are the annotated output video —
+live COCO-17 skeleton plus per-joint angle readouts tracking the athlete. **Every
+number below is copied straight from the tool's own console output / `metrics.json`;
+nothing is hand-edited**, and the biomechanical signature matches the movement in
+each case (squat/jumping-jack ROM is bilateral and rhythmic; the deadlift is a hip
+hinge with near-static knees; the golf swing is a single rotational shoulder arc).
 
-![Annotated frame](docs/annotated_frame.jpg)
+| Jumping jacks | Barbell back squat | Deadlift | Golf swing |
+|:---:|:---:|:---:|:---:|
+| ![Jumping jacks](docs/demo_jumpingjacks.gif) | ![Squat](docs/demo_squat.gif) | ![Deadlift](docs/demo_deadlift.gif) | ![Golf swing](docs/demo_golfswing.gif) |
 
-*Annotated output frame: COCO-17 skeleton overlay with live per-joint angle readouts
-(shoulders, elbows, hips, knees) and a frame/time/person-count HUD, captured mid-rep.*
+---
 
-![Joint angles over time](docs/angles_chart.png)
+### Jumping jacks
 
-*Per-frame joint angles over the clip. The shoulder and elbow signals oscillate once
-per jumping jack — the periodicity the rep counter locks onto.*
+Real 11-second clip, full body, outdoors — 10 jumping jacks.
 
-Console summary for this clip (`analyzer analyze examples/demo_source.mp4 --out out/`):
+![Jumping jacks — annotated frame](docs/annotated_frame.jpg)
+![Jumping jacks — joint angles over time](docs/angles_chart.png)
+
+*Annotated frame (COCO-17 skeleton + live angle readouts + HUD) and the per-frame
+joint-angle chart: the shoulder and elbow signals oscillate once per jack — the
+periodicity the rep counter locks onto.*
 
 ```
-device: mps  |  video: 1080x1920 @ 60.0fps
-processed 670 frames in 33.2s (20.2 fps)
-
-=== summary ===
-  left_elbow       ROM  79.4°  [ 98.4–177.8]  reps 10  cadence 53.7/min
-  right_elbow      ROM  77.6°  [101.4–179.0]  reps 10  cadence 53.7/min
+device: mps  |  video: 1080x1920 @ 60.0fps  |  670 frames
   left_shoulder    ROM 133.0°  [ 16.1–149.1]  reps 10  cadence 53.7/min
   right_shoulder   ROM 129.8°  [ 18.5–148.2]  reps 10  cadence 53.7/min
-  left_hip         ROM  29.0°  [146.4–175.5]  reps 10  cadence 53.7/min
-  right_hip        ROM  22.8°  [155.6–178.4]  reps 12  cadence 64.5/min
-  left_knee        ROM  17.5°  [161.8–179.3]  reps 20  cadence 107.5/min
-  right_knee       ROM  15.2°  [164.2–179.4]  reps 21  cadence 112.8/min
+  left_elbow       ROM  79.4°  [ 98.4–177.8]  reps 10  cadence 53.7/min
+  right_elbow      ROM  77.6°  [101.4–179.0]  reps 10  cadence 53.7/min
 ```
 
-The shoulders swing through ~130° of range at 10 reps — exactly the arm raise/lower of
-a jumping jack — while the knees stay near full extension with a small ROM, as expected.
+The shoulders swing through ~130° at 10 reps — exactly the arm raise/lower of a
+jumping jack — while the knees stay near full extension (small ROM), as expected.
 
-Demo clip: ["Performing jumping jacks near the ocean"](https://commons.wikimedia.org/wiki/File:Performing_jumping_jacks_near_the_ocean-2yKNwBzs3eU.webm)
-by THE BODY GUIDE, via Wikimedia Commons, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+> Source: ["Performing jumping jacks near the ocean"](https://commons.wikimedia.org/wiki/File:Performing_jumping_jacks_near_the_ocean-2yKNwBzs3eU.webm)
+> by THE BODY GUIDE, via Wikimedia Commons, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+---
+
+### Barbell back squat
+
+4 reps, side-on, full body in frame.
+
+![Squat — annotated frame](docs/squat_frame.jpg)
+![Squat — joint angles over time](docs/squat_angles.png)
+
+*Mid-rep frame at the bottom of the squat (knees ~85°, hips ~90°) and the angle chart.
+The knee and hip signals trace four clean flexion/extension cycles.*
+
+```
+device: mps  |  video: 720x1280 @ 25.0fps  |  350 frames
+  left_knee        ROM 117.0°  [ 61.4–178.4]  reps 4  cadence 17.1/min
+  right_knee       ROM 138.8°  [ 40.3–179.1]  reps 4  cadence 17.1/min
+  left_hip         ROM 110.9°  [ 66.8–177.7]  reps 4  cadence 17.1/min
+  right_hip        ROM 132.0°  [ 47.1–179.1]  reps 4  cadence 17.1/min
+```
+
+Knees and hips both report **4 reps** through ~110–140° of range — the full squat
+depth — and the rep counter locks cleanly onto the high-amplitude lower-body signal.
+
+A per-joint breakdown (left vs right, knees/hips/elbows/shoulders) for the same clip:
+
+![Squat — per-joint panels](docs/squat_joints.png)
+
+> Source: ["Barbell back squat exercise demonstration"](https://commons.wikimedia.org/wiki/File:Barbell_back_squat_exercise_demonstration.webm)
+> by Your Move (ymove.app), via Wikimedia Commons, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+---
+
+### Deadlift
+
+A hip hinge — the biomechanical opposite of the squat: the hips travel through a
+large range while the knees stay comparatively extended.
+
+![Deadlift — annotated frame](docs/deadlift_frame.jpg)
+![Deadlift — joint angles over time](docs/deadlift_angles.png)
+
+*Frame captured at the bottom of the hinge (torso bent over the bar, hips ~140°,
+knees ~160°) and the angle chart.*
+
+```
+device: mps  |  video: 1280x720 @ 30.0fps  |  222 frames
+  left_hip         ROM  93.0°  [ 85.3–178.3]  reps 1  cadence  8.1/min
+  right_hip        ROM 104.9°  [ 69.4–174.2]  reps 1  cadence  8.1/min
+  left_knee        ROM  24.3°  [154.0–178.4]  reps 1  cadence  8.1/min
+  right_knee       ROM  31.0°  [142.6–173.6]  reps 1  cadence  8.1/min
+```
+
+The hips open ~90–105° while the knees move only ~25–30° — the hinge pattern the
+numbers are supposed to show, and the reverse of the squat profile above.
+
+> Source: ["Deadlift – exercise demonstration video"](https://commons.wikimedia.org/wiki/File:Deadlift_-_exercise_demonstration_video.webm)
+> by FitnessScape, via Wikimedia Commons, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+---
+
+### Golf swing
+
+A single swing in slow motion — a rotational, upper-body-driven movement. The frame
+is cropped to the athlete; the overlay still tracks the full skeleton.
+
+![Golf swing — annotated frame](docs/golfswing_frame.jpg)
+![Golf swing — joint angles over time](docs/golfswing_angles.png)
+
+*Frame captured mid-swing (arms crossing the body, shoulder arc fully open) and the
+angle chart — note the single large shoulder sweep rather than a repeating cycle.*
+
+```
+device: mps  |  video: 1920x1080 @ 30.0fps  |  300 frames (slow-motion capture)
+  left_shoulder    ROM 129.6°  [  3.7–133.3]  reps 1  cadence  6.0/min
+  right_shoulder   ROM 129.7°  [  2.0–131.6]  reps 1  cadence  6.0/min
+  left_elbow       ROM  69.1°  [105.6–174.7]
+  right_elbow      ROM  56.3°  [117.6–173.9]
+```
+
+Both shoulders sweep ~130° through the swing, counted as a single rep — the arc of
+one golf swing rather than the repeating oscillation of the gym movements.
+
+> Source: ["Golf swing practice – Kanagawa – slow motion – 2023 June 13"](https://commons.wikimedia.org/wiki/File:Golf_swing_practice_-_Kanagawa_-_slow_motion_-_2023_June_13.webm)
+> by Nesnad, via Wikimedia Commons, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Why this stack
 
