@@ -1,0 +1,138 @@
+<script lang="ts">
+	import '../app.css';
+	import { page } from '$app/stores';
+	import { goto } from '$app/navigation';
+	import { user, clearSession } from '$lib/auth';
+	import type { Snippet } from 'svelte';
+
+	let { children }: { children: Snippet } = $props();
+
+	const hideNav = $derived(
+		$page.url.pathname === '/login' || $page.url.pathname === '/register'
+	);
+
+	function logout() {
+		clearSession();
+		void goto('/login');
+	}
+</script>
+
+<div class="app">
+	<header class="header">
+		<!-- Subtle slope/mountain motif behind the brand bar. -->
+		<svg class="slope" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+			<path d="M0 120 L380 34 L560 86 L820 20 L1080 72 L1440 10 L1440 120 Z" fill="rgba(255,255,255,0.06)" />
+			<path d="M0 120 L300 70 L620 30 L900 92 L1200 44 L1440 78 L1440 120 Z" fill="rgba(46,166,201,0.14)" />
+		</svg>
+		<div class="container bar">
+			<a class="brand" href="/">
+				<span class="mark" aria-hidden="true">
+					<svg viewBox="0 0 32 32" width="28" height="28">
+						<path d="M3 26 L13 7 L18 17 L21 12 L29 26 Z" fill="#F7FAFC" />
+						<path d="M13 7 L16.6 13.6 L13.4 15 L10.8 11.6 Z" fill="#2EA6C9" />
+					</svg>
+				</span>
+				<span class="name">Carve</span>
+				<span class="tag">Ski technique analysis</span>
+			</a>
+
+			{#if !hideNav && $user}
+				<nav class="nav">
+					<a href="/">Dashboard</a>
+					<a class="btn ghost" href="/upload">Upload clip</a>
+					<button class="btn ghost" onclick={logout}>Sign out</button>
+				</nav>
+			{/if}
+		</div>
+	</header>
+
+	<main class="container main">
+		{@render children()}
+	</main>
+
+	<footer class="container foot muted">
+		Carve — ski technique analysis.
+	</footer>
+</div>
+
+<style>
+	.app {
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+	}
+	.header {
+		position: relative;
+		background: linear-gradient(120deg, var(--alpine), var(--alpine-700));
+		color: var(--snow);
+		overflow: hidden;
+	}
+	.slope {
+		position: absolute;
+		inset: auto 0 0 0;
+		width: 100%;
+		height: 100%;
+	}
+	.bar {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-top: 1rem;
+		padding-bottom: 1rem;
+		flex-wrap: wrap;
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: var(--snow);
+		text-decoration: none;
+	}
+	.brand:hover {
+		text-decoration: none;
+	}
+	.mark {
+		display: inline-flex;
+		padding: 0.35rem;
+		background: rgba(255, 255, 255, 0.08);
+		border-radius: 10px;
+	}
+	.name {
+		font-size: 1.4rem;
+		font-weight: 800;
+		letter-spacing: 0.01em;
+	}
+	.tag {
+		font-size: 0.8rem;
+		opacity: 0.8;
+		border-left: 1px solid rgba(255, 255, 255, 0.3);
+		padding-left: 0.6rem;
+		margin-left: 0.2rem;
+	}
+	.nav {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.nav a {
+		color: var(--snow);
+		font-weight: 600;
+	}
+	.main {
+		flex: 1;
+		padding-top: 2rem;
+		padding-bottom: 3rem;
+		width: 100%;
+	}
+	.foot {
+		padding-bottom: 1.5rem;
+		font-size: 0.85rem;
+	}
+	@media (max-width: 560px) {
+		.tag {
+			display: none;
+		}
+	}
+</style>
