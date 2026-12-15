@@ -9,6 +9,9 @@ collects the ski-specific signals (see `ski_metrics`) and writes an
 
 from __future__ import annotations
 
+import logging
+import shutil
+import subprocess
 from pathlib import Path
 
 import cv2
@@ -20,6 +23,69 @@ from analyzer.pose import PoseEstimator
 from analyzer.render import draw_hud, draw_pose
 
 import ski_metrics
+
+log = logging.getLogger(__name__)
+
+
+def _transcode_to_browser_h264(raw_path: Path, final_path: Path) -> None:
+    """Transcode the OpenCV-written clip to browser-playable H.264.
+
+    OpenCV's default ``mp4v`` fourcc produces MPEG-4 Part 2 video, which most
+    browsers refuse to play (``<video>`` error 4 / SRC_NOT_SUPPORTED). Re-encode
+    to H.264 (libx264) with ``yuv420p`` pixel format and ``+faststart`` so the
+    moov atom sits at the front for progressive streaming.
+
+    On any failure (ffmpeg missing or non-zero exit) the raw clip is kept at
+    ``final_path`` so the request still succeeds; a warning is logged.
+    """
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        log.warning(
+            "ffmpeg not found on PATH; serving raw OpenCV video %s "
+            "(may not play in browsers)",
+            final_path,
+        )
+        raw_path.replace(final_path)
+        return
+
+    cmd = [
+        ffmpeg,
+        "-y",
+        "-i",
+        str(raw_path),
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+        "-an",
+        str(final_path),
+    ]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+    except OSError as exc:
+        log.warning(
+            "ffmpeg could not be executed (%s); serving raw OpenCV video %s",
+            exc,
+            final_path,
+        )
+        raw_path.replace(final_path)
+        return
+
+    if proc.returncode != 0:
+        log.warning(
+            "ffmpeg transcode failed (exit %d); serving raw OpenCV video %s. "
+            "stderr: %s",
+            proc.returncode,
+            final_path,
+            proc.stderr.strip(),
+        )
+        raw_path.replace(final_path)
+        return
+
+    # Success: drop the raw intermediate.
+    raw_path.unlink(missing_ok=True)
 
 
 def run_analysis(
@@ -55,10 +121,12 @@ def run_analysis(
     est = PoseEstimator(model_name=model_name, device=device, imgsz=imgsz)
 
     annotated_name = "annotated.mp4"
+    annotated_path = out_dir / annotated_name
+    # OpenCV writes MPEG-4 Part 2 (mp4v) into a temp file; it is transcoded to
+    # browser-playable H.264 at `annotated_path` once all frames are written.
+    raw_path = out_dir / "annotated_raw.mp4"
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-    writer = cv2.VideoWriter(
-        str(out_dir / annotated_name), fourcc, fps, (width, height)
-    )
+    writer = cv2.VideoWriter(str(raw_path), fourcc, fps, (width, height))
 
     series: dict[str, list[float]] = {j: [] for j in ANGLE_JOINTS}
     edge_angles: list[float] = []
@@ -108,6 +176,8 @@ def run_analysis(
     finally:
         cap.release()
         writer.release()
+
+    _transcode_to_browser_h264(raw_path, annotated_path)
 
     metrics = compute_metrics(
         series, fps=fps, frames=frame_idx, smooth_window=smooth_window
