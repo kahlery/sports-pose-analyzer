@@ -1,5 +1,6 @@
 import { browser } from '$app/environment';
 import { writable } from 'svelte/store';
+import { AUTH_DISABLED } from './config';
 import type { User } from './types';
 
 const TOKEN_KEY = 'carve_token';
@@ -49,5 +50,7 @@ export function getToken(): string | null {
 }
 
 export function isAuthed(): boolean {
+	// Demo mode has no login: every visitor is treated as authenticated.
+	if (AUTH_DISABLED) return true;
 	return !!readToken();
 }

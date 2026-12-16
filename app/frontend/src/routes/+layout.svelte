@@ -3,6 +3,7 @@
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { user, clearSession } from '$lib/auth';
+	import { AUTH_DISABLED } from '$lib/config';
 	import type { Snippet } from 'svelte';
 
 	let { children }: { children: Snippet } = $props();
@@ -10,6 +11,9 @@
 	const hideNav = $derived(
 		$page.url.pathname === '/login' || $page.url.pathname === '/register'
 	);
+
+	// In demo mode there is no login, so show the nav for everyone.
+	const showNav = $derived(!hideNav && (AUTH_DISABLED || !!$user));
 
 	function logout() {
 		clearSession();
@@ -36,12 +40,16 @@
 				<span class="tag">Ski technique analysis</span>
 			</a>
 
-			{#if !hideNav && $user}
+			{#if showNav}
 				<nav class="nav">
 					<a href="/">Dashboard</a>
 					<a href="/slalom">Line Lab</a>
 					<a class="btn ghost" href="/upload">Upload clip</a>
-					<button class="btn ghost" onclick={logout}>Sign out</button>
+					{#if AUTH_DISABLED}
+						<span class="demo-tag">Demo mode</span>
+					{:else}
+						<button class="btn ghost" onclick={logout}>Sign out</button>
+					{/if}
 				</nav>
 			{/if}
 		</div>
@@ -120,6 +128,17 @@
 	.nav a {
 		color: var(--snow);
 		font-weight: 600;
+	}
+	.demo-tag {
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--snow);
+		background: rgba(255, 255, 255, 0.14);
+		border: 1px solid rgba(255, 255, 255, 0.3);
+		padding: 0.25rem 0.55rem;
+		border-radius: 999px;
 	}
 	.main {
 		flex: 1;

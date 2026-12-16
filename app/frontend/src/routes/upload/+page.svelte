@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { uploadVideo } from '$lib/api';
+	import { uploadVideo, useSampleVideo, ApiError } from '$lib/api';
 	import { isAuthed } from '$lib/auth';
 
 	let file = $state<File | null>(null);
 	let dragover = $state(false);
 	let error = $state('');
 	let uploading = $state(false);
+	let sampling = $state(false);
+	let sampleAvailable = $state(true);
 
 	const ACCEPT = '.mp4,.mov,.webm,video/mp4,video/quicktime,video/webm';
 
@@ -52,6 +54,23 @@
 			uploading = false;
 		}
 	}
+
+	async function trySample() {
+		sampling = true;
+		error = '';
+		try {
+			const video = await useSampleVideo();
+			await goto(`/videos/${video.id}`);
+		} catch (err) {
+			// Sample clips not configured on the server: hide the option quietly.
+			if (err instanceof ApiError && (err.status === 404 || err.status === 400)) {
+				sampleAvailable = false;
+			} else {
+				error = err instanceof Error ? err.message : 'Could not start sample analysis';
+			}
+			sampling = false;
+		}
+	}
 </script>
 
 <section class="wrap">
@@ -88,10 +107,24 @@
 
 			{#if error}<p class="error-text">{error}</p>{/if}
 
-			<button class="btn" type="submit" disabled={uploading || !file}>
+			<button class="btn" type="submit" disabled={uploading || sampling || !file}>
 				{#if uploading}<span class="spinner"></span> Uploading…{:else}Analyze clip{/if}
 			</button>
 		</form>
+
+		{#if sampleAvailable}
+			<div class="sample">
+				<span class="muted">No clip handy?</span>
+				<button
+					class="btn secondary"
+					type="button"
+					onclick={trySample}
+					disabled={uploading || sampling}
+				>
+					{#if sampling}<span class="spinner"></span> Starting…{:else}Use a sample ski clip{/if}
+				</button>
+			</div>
+		{/if}
 	</div>
 </section>
 
@@ -145,6 +178,19 @@
 		color: var(--cyan-600);
 	}
 	.btn {
+		width: 100%;
+	}
+	.sample {
+		margin-top: 1.25rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--line);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.6rem;
+		text-align: center;
+	}
+	.sample .btn {
 		width: 100%;
 	}
 </style>
