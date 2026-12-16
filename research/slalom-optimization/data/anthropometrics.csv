@@ -1,0 +1,19 @@
+# Real anthropometric data for current/recent World Cup slalom specialists.
+# Height is as reported by the English Wikipedia infobox for each athlete
+# (accessed 2026-12-16). Wikipedia is a tertiary source; infobox heights
+# generally trace to national-federation / FIS listings but were NOT
+# independently verified here. WEIGHT IS NOT REPORTED for any of these
+# athletes on the pages checked (Wikipedia, FIS) -> BMI is NOT computable and
+# is left blank on purpose. Do not fill it in with estimates.
+name,sex,nation,height_m,weight_kg,bmi,source_url
+Clement Noel,M,FRA,1.91,,,https://en.wikipedia.org/wiki/Cl%C3%A9ment_No%C3%ABl
+Daniel Yule,M,SUI,1.87,,,https://en.wikipedia.org/wiki/Daniel_Yule
+Manuel Feller,M,AUT,1.83,,,https://en.wikipedia.org/wiki/Manuel_Feller
+Linus Strasser,M,GER,1.83,,,https://en.wikipedia.org/wiki/Linus_Strasser
+Loic Meillard,M,SUI,1.82,,,https://en.wikipedia.org/wiki/Lo%C3%AFc_Meillard
+Henrik Kristoffersen,M,NOR,1.79,,,https://en.wikipedia.org/wiki/Henrik_Kristoffersen
+Petra Vlhova,F,SVK,1.80,,,https://en.wikipedia.org/wiki/Petra_Vlhov%C3%A1
+Lena Durr,F,GER,1.73,,,https://en.wikipedia.org/wiki/Lena_D%C3%BCrr
+Mikaela Shiffrin,F,USA,1.70,,,https://en.wikipedia.org/wiki/Mikaela_Shiffrin
+Wendy Holdener,F,SUI,1.67,,,https://en.wikipedia.org/wiki/Wendy_Holdener
+Katharina Liensberger,F,AUT,1.64,,,https://en.wikipedia.org/wiki/Katharina_Liensberger
