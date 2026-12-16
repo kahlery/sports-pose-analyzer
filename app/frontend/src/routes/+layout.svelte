@@ -39,6 +39,7 @@
 			{#if !hideNav && $user}
 				<nav class="nav">
 					<a href="/">Dashboard</a>
+					<a href="/slalom">Line Lab</a>
 					<a class="btn ghost" href="/upload">Upload clip</a>
 					<button class="btn ghost" onclick={logout}>Sign out</button>
 				</nav>
