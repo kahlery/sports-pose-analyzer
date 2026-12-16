@@ -15,6 +15,53 @@ video ──► YOLO-pose (detect person → 17 COCO keypoints) ──► joint 
                                                       └──► skeleton overlay video
 ```
 
+## Live demo — Carve 🎿
+
+**[carve.devflare.dev](https://carve.devflare.dev)** — a full, working ski-technique web
+app built on top of this analyzer. It's running in **demo mode (no login required)** and
+pre-seeded with openly-licensed alpine/slalom clips, so you can open a clip and see the
+analysis straight away.
+
+Upload a ski clip → a Python worker runs the YOLO-pose pipeline above → you get the
+**annotated H.264 video** (skeleton + live joint angles) plus **ski-specific metrics**:
+edge angle, left/right symmetry, knee/hip flexion, stance width, balance offset, and the
+number of turns detected.
+
+![Carve dashboard](docs/carve-dashboard.jpg)
+*Dashboard (Material 3, demo mode): the seeded ski clips, each already analyzed and ready to view.*
+
+![Carve analysis](docs/carve-analysis.jpg)
+*A clip's analysis page — annotated playback plus the ski-technique metrics (edge angle,
+L/R symmetry, knee/hip flexion, stance, balance, turns) computed by the pipeline.*
+
+![Carve Line Lab](docs/carve-linelab.jpg)
+*Line Lab: drag a node along a slalom line and a stick-figure avatar re-poses to the model's
+optimal joint angles, with live speed / momentum / edge-angle / turn-radius readouts.
+**Model-based and illustrative** — every value is derived from published slalom biomechanics
+and a set of stated, unproven hypotheses (H1–H6), not measured from a real run.*
+
+### Stack
+
+- **Backend** — Go (chi, pgx, JWT) + PostgreSQL
+- **Frontend** — SvelteKit (Svelte 5) with a **Material 3** design system (the ski palette preserved)
+- **Analysis worker** — Python / FastAPI wrapping this `analyzer` library (YOLO-pose, CPU)
+- **Infra** — Docker Compose behind Caddy with automatic HTTPS
+
+Source: the app lives on the [`carve-app`](https://github.com/kahlery/sports-pose-analyzer/tree/carve-app/app)
+branch; the Line Lab model and the slalom-biomechanics research are on the
+[`research/slalom-optimization`](https://github.com/kahlery/sports-pose-analyzer/tree/research/slalom-optimization/research/slalom-optimization)
+branch.
+
+### Demo clip credits
+
+The demo workspace is seeded with openly-licensed skiing clips from Wikimedia Commons:
+
+- ["Erika Terai als voorloper bij de slalom wedstrijd, 8 feb 2013"](https://commons.wikimedia.org/wiki/File:Erika_Terai_als_voorloper_bij_de_slalom_wedstrijd,_-8_feb_2013_a.webm) by jx3g4644 — [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- ["SK Snežnik – Platak – Preizkus proge – Luka"](https://commons.wikimedia.org/wiki/File:SK_Snežnik_-_Platak_-_Preizkus_proge_-_Luka.webm) by Tomaž Šajn — [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- ["Todtnauberg Winter 07-08 skiing"](https://commons.wikimedia.org/wiki/File:Todtnauberg-Winter-07-08-skiing.ogv) by Church of emacs — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+---
+
 ## Demo / Results
 
 Four real clips, four different movements, each run through the exact CLI
