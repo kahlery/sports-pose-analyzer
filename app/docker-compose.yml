@@ -44,8 +44,14 @@ services:
       MEDIA_DIR: /media
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN}
       PORT: "8080"
+      # Demo mode (no login) — reversible via env; defaults off.
+      CARVE_AUTH_DISABLED: ${CARVE_AUTH_DISABLED:-false}
+      # Server-side sample clips: files are placed in ./samples on the host.
+      CARVE_SAMPLE_DIR: /samples
     volumes:
       - media:/media
+      # Sample clips bind (read-only); populate ./samples on the host.
+      - ./samples:/samples:ro
     ports:
       - "8080:8080"
     depends_on:
@@ -61,6 +67,8 @@ services:
       context: ./frontend
     environment:
       PUBLIC_API_URL: ${PUBLIC_API_URL}
+      # Demo mode (no login) — must match backend CARVE_AUTH_DISABLED.
+      PUBLIC_AUTH_DISABLED: ${PUBLIC_AUTH_DISABLED:-false}
       HOST: 0.0.0.0
       PORT: "5173"
     ports:

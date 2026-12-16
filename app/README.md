@@ -74,6 +74,7 @@ Base: `http://localhost:8080`, prefix `/api`. JWT in `Authorization: Bearer`.
 | POST   | `/api/videos`                 | multipart `file` (mp4/mov/webm) → video JSON     |
 | GET    | `/api/videos`                 | list (newest first, `hasAnalysis`)               |
 | GET    | `/api/videos/{id}`            | detail incl. `analysis` or `null`                |
+| POST   | `/api/videos/sample`          | seed a server-side sample clip (if configured)   |
 | GET    | `/api/videos/{id}/annotated`  | streams `video/mp4` (`?token=` or Bearer)        |
 
 Video JSON uses camelCase: `id`, `originalName`, `status`, `createdAt`,
@@ -81,6 +82,36 @@ Video JSON uses camelCase: `id`, `originalName`, `status`, `createdAt`,
 
 See `SPEC.md` for the full contract (field-by-field, including the worker
 `summary` shape with `joints` and `ski` blocks).
+
+## Demo mode (no login)
+
+For demos the whole auth flow can be disabled with a pair of env flags, both
+default off (normal JWT auth):
+
+- Backend `CARVE_AUTH_DISABLED=true` — no token is required; every `/api/*`
+  request (including `/api/videos/{id}/annotated`, which a `<video>` tag can't
+  send a header for) is resolved to a single shared demo user
+  (`demo@carve.local`, created on startup with a random password). `/api/me`
+  returns the demo user, and `/api/auth/login` / `/api/auth/register` return the
+  demo user with a dummy token so the frontend flow never breaks. JWT_SECRET is
+  optional in this mode.
+- Frontend `PUBLIC_AUTH_DISABLED=true` — skips the login/register guard (hitting
+  `/login` or `/register` redirects to `/`), sends no `Authorization` header,
+  loads the annotated video without a token param, and shows a "Demo mode" tag
+  instead of Sign out.
+
+Keep the two flags in sync. Everything maps to the one demo user, so demo mode
+is effectively a single shared workspace. Set both back to `false` (or unset) to
+restore normal per-user JWT auth — nothing about the authenticated path changes.
+
+### Sample clips
+
+Set `CARVE_SAMPLE_DIR` (e.g. `/samples`, bind-mounted from `app/samples` in
+docker-compose) and drop one or more `*.mp4`/`*.mov`/`*.webm` files there. The
+upload page then shows a "Use a sample ski clip" button that `POST`s to
+`/api/videos/sample`, copies the first clip into the normal pipeline, and opens
+its detail page. If the dir is unset or empty the endpoint returns 404 and the
+button hides itself.
 
 ## Local development (without Docker)
 
