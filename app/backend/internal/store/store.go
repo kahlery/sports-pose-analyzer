@@ -146,6 +146,18 @@ func (s *Store) CreateUser(ctx context.Context, email, passwordHash string) (Use
 	return u, nil
 }
 
+// EnsureUser returns the user with the given email, creating it with the
+// provided password hash if it does not exist. Used to provision the demo
+// user in auth-disabled mode.
+func (s *Store) EnsureUser(ctx context.Context, email, passwordHash string) (User, error) {
+	var u User
+	err := s.pool.QueryRow(ctx,
+		`INSERT INTO users (email, password_hash) VALUES ($1, $2)
+		 ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email
+		 RETURNING id, email`, email, passwordHash).Scan(&u.ID, &u.Email)
+	return u, err
+}
+
 // GetUserByEmail returns the user and stored password hash for login.
 func (s *Store) GetUserByEmail(ctx context.Context, email string) (User, string, error) {
 	var u User

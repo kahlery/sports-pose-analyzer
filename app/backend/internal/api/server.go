@@ -22,11 +22,15 @@ type Server struct {
 	cfg    *config.Config
 	store  *store.Store
 	worker *worker.Client
+	// demoUser is the shared user resolved for every request when
+	// cfg.AuthDisabled is true; zero-value otherwise.
+	demoUser store.User
 }
 
-// NewServer builds the configured HTTP handler.
-func NewServer(cfg *config.Config, st *store.Store, wk *worker.Client) http.Handler {
-	s := &Server{cfg: cfg, store: st, worker: wk}
+// NewServer builds the configured HTTP handler. When cfg.AuthDisabled is true,
+// demoUser is the shared demo account every request is resolved to.
+func NewServer(cfg *config.Config, st *store.Store, wk *worker.Client, demoUser store.User) http.Handler {
+	s := &Server{cfg: cfg, store: st, worker: wk, demoUser: demoUser}
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -48,9 +52,16 @@ func NewServer(cfg *config.Config, st *store.Store, wk *worker.Client) http.Hand
 		r.Post("/auth/login", s.handleLogin)
 
 		r.Group(func(r chi.Router) {
-			r.Use(auth.Middleware(cfg.JWTSecret))
+			// In demo mode every request is resolved to the demo user with no
+			// token check; otherwise a valid JWT is required (unchanged).
+			if cfg.AuthDisabled {
+				r.Use(auth.DemoMiddleware(demoUser.ID))
+			} else {
+				r.Use(auth.Middleware(cfg.JWTSecret))
+			}
 			r.Get("/me", s.handleMe)
 			r.Post("/videos", s.handleUpload)
+			r.Post("/videos/sample", s.handleSample)
 			r.Get("/videos", s.handleListVideos)
 			r.Get("/videos/{id}", s.handleGetVideo)
 			r.Get("/videos/{id}/annotated", s.handleAnnotated)

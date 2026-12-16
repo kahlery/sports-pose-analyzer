@@ -20,7 +20,17 @@ type authResponse struct {
 	User  store.User `json:"user"`
 }
 
+// demoAuthResponse returns the shared demo user and a harmless dummy token so
+// the frontend login/register flow never breaks in demo mode.
+func (s *Server) demoAuthResponse(w http.ResponseWriter, status int) {
+	writeJSON(w, status, authResponse{Token: "demo", User: s.demoUser})
+}
+
 func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
+	if s.cfg.AuthDisabled {
+		s.demoAuthResponse(w, http.StatusCreated)
+		return
+	}
 	var in credentials
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
@@ -57,6 +67,10 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
+	if s.cfg.AuthDisabled {
+		s.demoAuthResponse(w, http.StatusOK)
+		return
+	}
 	var in credentials
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")

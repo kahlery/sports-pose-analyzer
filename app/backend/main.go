@@ -3,6 +3,8 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"log"
 	"net/http"
 	"os"
@@ -11,6 +13,7 @@ import (
 	"time"
 
 	"carve/backend/internal/api"
+	"carve/backend/internal/auth"
 	"carve/backend/internal/config"
 	"carve/backend/internal/store"
 	"carve/backend/internal/worker"
@@ -38,8 +41,19 @@ func main() {
 		log.Fatalf("media dir: %v", err)
 	}
 
+	// In demo mode, provision a single shared demo user up front so the
+	// auth-disabled middleware can resolve every request to it.
+	var demoUser store.User
+	if cfg.AuthDisabled {
+		demoUser, err = provisionDemoUser(ctx, st)
+		if err != nil {
+			log.Fatalf("demo user: %v", err)
+		}
+		log.Printf("auth disabled: serving as demo user %s (%s)", demoUser.Email, demoUser.ID)
+	}
+
 	wk := worker.New(cfg.WorkerURL, &http.Client{})
-	handler := api.NewServer(cfg, st, wk)
+	handler := api.NewServer(cfg, st, wk, demoUser)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
@@ -64,4 +78,21 @@ func main() {
 		log.Printf("shutdown: %v", err)
 	}
 	log.Println("backend stopped")
+}
+
+// demoEmail is the fixed account used for the shared demo workspace.
+const demoEmail = "demo@carve.local"
+
+// provisionDemoUser ensures the demo user exists, creating it with a random
+// bcrypt password hash (the password is never used — demo mode skips login).
+func provisionDemoUser(ctx context.Context, st *store.Store) (store.User, error) {
+	buf := make([]byte, 32)
+	if _, err := rand.Read(buf); err != nil {
+		return store.User{}, err
+	}
+	hash, err := auth.HashPassword(hex.EncodeToString(buf))
+	if err != nil {
+		return store.User{}, err
+	}
+	return st.EnsureUser(ctx, demoEmail, hash)
 }

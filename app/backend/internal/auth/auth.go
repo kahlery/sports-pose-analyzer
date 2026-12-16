@@ -82,6 +82,19 @@ func Middleware(secret string) func(http.Handler) http.Handler {
 	}
 }
 
+// DemoMiddleware is the demo-mode replacement for Middleware: it performs no
+// token check and injects the fixed demo user id into every request context,
+// so all /api routes (including /videos/{id}/annotated, which a <video> tag
+// cannot send an Authorization header for) work without any token.
+func DemoMiddleware(demoUserID string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := context.WithValue(r.Context(), userIDKey, demoUserID)
+			next.ServeHTTP(w, r.WithContext(ctx))
+		})
+	}
+}
+
 // UserID returns the authenticated user id stored by Middleware.
 func UserID(ctx context.Context) string {
 	id, _ := ctx.Value(userIDKey).(string)

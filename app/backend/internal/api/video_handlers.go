@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/go-chi/chi/v5"
@@ -72,6 +73,91 @@ func (s *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 	go s.processVideo(video.ID, dstPath)
 
 	writeJSON(w, http.StatusCreated, toDetail(video))
+}
+
+// handleSample seeds a clip from the configured CARVE_SAMPLE_DIR into the
+// normal analysis pipeline for the current user. Downstream behaviour is
+// identical to a real upload (status processing -> worker -> done). When the
+// directory is unset or contains no usable clip it returns a clear 4xx rather
+// than crashing.
+func (s *Server) handleSample(w http.ResponseWriter, r *http.Request) {
+	userID := auth.UserID(r.Context())
+
+	if s.cfg.SampleDir == "" {
+		writeError(w, http.StatusNotFound, "sample clips are not configured")
+		return
+	}
+
+	srcPath, srcName, err := pickSample(s.cfg.SampleDir)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "no sample clips available")
+		return
+	}
+
+	ext := strings.ToLower(filepath.Ext(srcName))
+	storedName := uuid.NewString() + ext
+	if err := os.MkdirAll(s.cfg.MediaDir, 0o755); err != nil {
+		writeError(w, http.StatusInternalServerError, "could not prepare storage")
+		return
+	}
+	dstPath := filepath.Join(s.cfg.MediaDir, storedName)
+	if err := copyFile(srcPath, dstPath); err != nil {
+		_ = os.Remove(dstPath)
+		writeError(w, http.StatusInternalServerError, "could not copy sample clip")
+		return
+	}
+
+	video, err := s.store.CreateVideo(r.Context(), userID, srcName, storedName)
+	if err != nil {
+		_ = os.Remove(dstPath)
+		writeError(w, http.StatusInternalServerError, "could not create video record")
+		return
+	}
+
+	go s.processVideo(video.ID, dstPath)
+
+	writeJSON(w, http.StatusCreated, toDetail(video))
+}
+
+// pickSample returns the path and base name of the first usable (alphabetical)
+// sample clip in dir, or an error if none is found.
+func pickSample(dir string) (path, name string, err error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return "", "", err
+	}
+	names := make([]string, 0, len(entries))
+	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
+		if allowedExts[strings.ToLower(filepath.Ext(e.Name()))] {
+			names = append(names, e.Name())
+		}
+	}
+	if len(names) == 0 {
+		return "", "", errors.New("no sample clips found")
+	}
+	sort.Strings(names)
+	return filepath.Join(dir, names[0]), names[0], nil
+}
+
+// copyFile copies src to dst, creating dst (truncating any existing file).
+func copyFile(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.Create(dst)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		out.Close()
+		return err
+	}
+	return out.Close()
 }
 
 // processVideo runs asynchronously after an upload: it marks the video
