@@ -98,7 +98,7 @@
 					</div>
 				{:else}
 					<div class="prompt">
-						<div class="icon" aria-hidden="true">⬆</div>
+						<span class="material-symbols-rounded icon" aria-hidden="true">cloud_upload</span>
 						<strong>Drop your clip here</strong>
 						<span class="muted">or click to browse</span>
 					</div>
@@ -108,7 +108,10 @@
 			{#if error}<p class="error-text">{error}</p>{/if}
 
 			<button class="btn" type="submit" disabled={uploading || sampling || !file}>
-				{#if uploading}<span class="spinner"></span> Uploading…{:else}Analyze clip{/if}
+				{#if uploading}<span class="spinner"></span> Uploading…{:else}<span
+						class="material-symbols-rounded"
+						aria-hidden="true">auto_awesome</span
+					> Analyze clip{/if}
 			</button>
 		</form>
 
@@ -140,27 +143,29 @@
 	}
 	.panel {
 		padding: 2rem;
+		border-radius: var(--md-sys-shape-corner-xl);
 	}
 	.drop {
 		display: block;
-		border: 2px dashed var(--line);
-		border-radius: var(--radius);
-		padding: 2.5rem 1.5rem;
+		border: 2px dashed var(--md-sys-color-outline);
+		border-radius: var(--md-sys-shape-corner-lg);
+		padding: 2.75rem 1.5rem;
 		text-align: center;
 		cursor: pointer;
+		background: var(--md-sys-color-surface-container-high);
 		transition:
-			border-color 0.15s ease,
-			background 0.15s ease;
+			border-color var(--md-sys-motion-duration-short) var(--md-sys-motion-standard),
+			background var(--md-sys-motion-duration-short) var(--md-sys-motion-standard);
 		margin: 1.25rem 0;
 	}
 	.drop.over {
-		border-color: var(--cyan);
-		background: rgba(46, 166, 201, 0.06);
+		border-color: var(--md-sys-color-secondary);
+		background: var(--md-sys-color-secondary-container);
 	}
 	.drop.filled {
 		border-style: solid;
-		border-color: var(--cyan);
-		background: rgba(46, 166, 201, 0.05);
+		border-color: var(--md-sys-color-secondary);
+		background: var(--md-sys-color-secondary-container);
 	}
 	.prompt,
 	.chosen {
@@ -170,15 +175,16 @@
 		align-items: center;
 	}
 	.icon {
-		font-size: 2rem;
-		color: var(--cyan);
+		font-size: 44px;
+		color: var(--md-sys-color-secondary);
 	}
 	.change {
 		font-size: 0.8rem;
-		color: var(--cyan-600);
+		color: var(--md-sys-color-secondary);
 	}
 	.btn {
 		width: 100%;
+		min-height: 48px;
 	}
 	.sample {
 		margin-top: 1.25rem;

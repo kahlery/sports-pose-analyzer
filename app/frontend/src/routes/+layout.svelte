@@ -42,11 +42,23 @@
 
 			{#if showNav}
 				<nav class="nav">
-					<a href="/">Dashboard</a>
-					<a href="/slalom">Line Lab</a>
-					<a class="btn ghost" href="/upload">Upload clip</a>
+					<a class="navlink" class:active={$page.url.pathname === '/'} href="/">
+						<span class="material-symbols-rounded" aria-hidden="true">dashboard</span>
+						Dashboard
+					</a>
+					<a class="navlink" class:active={$page.url.pathname === '/slalom'} href="/slalom">
+						<span class="material-symbols-rounded" aria-hidden="true">insights</span>
+						Line Lab
+					</a>
+					<a class="btn ghost" href="/upload">
+						<span class="material-symbols-rounded" aria-hidden="true">upload</span>
+						Upload clip
+					</a>
 					{#if AUTH_DISABLED}
-						<span class="demo-tag">Demo mode</span>
+						<span class="demo-tag">
+							<span class="dot" aria-hidden="true"></span>
+							Demo mode
+						</span>
 					{:else}
 						<button class="btn ghost" onclick={logout}>Sign out</button>
 					{/if}
@@ -72,9 +84,11 @@
 	}
 	.header {
 		position: relative;
-		background: linear-gradient(120deg, var(--alpine), var(--alpine-700));
-		color: var(--snow);
+		background: linear-gradient(120deg, #0b3d5b, #0e4a6e);
+		color: #f7fafc;
 		overflow: hidden;
+		box-shadow: var(--md-sys-elevation-2);
+		border-radius: 0 0 var(--md-sys-shape-corner-xl) var(--md-sys-shape-corner-xl);
 	}
 	.slope {
 		position: absolute;
@@ -96,7 +110,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-		color: var(--snow);
+		color: #f7fafc;
 		text-decoration: none;
 	}
 	.brand:hover {
@@ -104,18 +118,18 @@
 	}
 	.mark {
 		display: inline-flex;
-		padding: 0.35rem;
-		background: rgba(255, 255, 255, 0.08);
-		border-radius: 10px;
+		padding: 0.4rem;
+		background: rgba(255, 255, 255, 0.1);
+		border-radius: var(--md-sys-shape-corner-md);
 	}
 	.name {
 		font-size: 1.4rem;
-		font-weight: 800;
-		letter-spacing: 0.01em;
+		font-weight: 600;
+		letter-spacing: 0;
 	}
 	.tag {
 		font-size: 0.8rem;
-		opacity: 0.8;
+		opacity: 0.85;
 		border-left: 1px solid rgba(255, 255, 255, 0.3);
 		padding-left: 0.6rem;
 		margin-left: 0.2rem;
@@ -123,22 +137,66 @@
 	.nav {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.4rem;
 	}
-	.nav a {
-		color: var(--snow);
+	.navlink {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		color: #f7fafc;
+		font-weight: 500;
+		font-size: 0.9rem;
+		padding: 0.5rem 0.9rem;
+		border-radius: var(--md-sys-shape-corner-full);
+		overflow: hidden;
+		isolation: isolate;
+		transition: background var(--md-sys-motion-duration-short) var(--md-sys-motion-standard);
+	}
+	.navlink::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: #f7fafc;
+		opacity: 0;
+		transition: opacity var(--md-sys-motion-duration-short) var(--md-sys-motion-standard);
+		z-index: -1;
+	}
+	.navlink:hover {
+		text-decoration: none;
+	}
+	.navlink:hover::before {
+		opacity: 0.1;
+	}
+	.navlink.active {
+		background: rgba(255, 255, 255, 0.16);
 		font-weight: 600;
 	}
+	.navlink .material-symbols-rounded {
+		font-size: 20px;
+	}
 	.demo-tag {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
 		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: var(--snow);
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		color: #f7fafc;
 		background: rgba(255, 255, 255, 0.14);
 		border: 1px solid rgba(255, 255, 255, 0.3);
-		padding: 0.25rem 0.55rem;
-		border-radius: 999px;
+		padding: 0.3rem 0.7rem;
+		border-radius: var(--md-sys-shape-corner-sm);
+	}
+	.demo-tag .dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--amber);
+		box-shadow: 0 0 0 3px rgba(232, 163, 61, 0.25);
+	}
+	.btn.ghost .material-symbols-rounded {
+		font-size: 20px;
 	}
 	.main {
 		flex: 1;

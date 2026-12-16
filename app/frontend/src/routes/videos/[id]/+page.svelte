@@ -116,13 +116,14 @@
 			<a class="btn" href="/upload">Upload another clip</a>
 		</div>
 	{:else if video.status !== 'done'}
-		<div class="card notice">
+		<div class="card filled notice">
 			<span class="spinner big"></span>
 			<h2>Analyzing your clip…</h2>
 			<p class="muted">
 				Carve is running pose estimation and deriving your ski metrics. This updates
 				automatically — it can take a minute or two.
 			</p>
+			<div class="m3-linear progress" aria-label="Processing"></div>
 		</div>
 	{:else if analysis && ski}
 		<!-- Annotated video -->
@@ -246,7 +247,7 @@
 		gap: 0.6rem;
 	}
 	.state.err {
-		color: var(--err);
+		color: var(--md-sys-color-error);
 	}
 	.head {
 		display: flex;
@@ -273,8 +274,17 @@
 	.notice .btn {
 		margin-top: 1rem;
 	}
+	.progress {
+		max-width: 320px;
+		margin-top: 1rem;
+	}
+	.spinner.big {
+		width: 40px;
+		height: 40px;
+		border-width: 4px;
+	}
 	.err-notice h2 {
-		color: var(--err);
+		color: var(--md-sys-color-error);
 	}
 	.player {
 		overflow: hidden;
@@ -282,7 +292,7 @@
 	}
 	.player video {
 		width: 100%;
-		border-radius: 10px;
+		border-radius: var(--md-sys-shape-corner-md);
 		background: #000;
 		display: block;
 		max-height: 70vh;
@@ -295,8 +305,8 @@
 		text-align: center;
 		padding: 2.5rem 1.5rem;
 		background: #0b1f2b;
-		border-radius: 10px;
-		color: var(--snow);
+		border-radius: var(--md-sys-shape-corner-md);
+		color: #f7fafc;
 	}
 	.video-fallback p {
 		margin: 0 0 0.5rem;
@@ -313,15 +323,15 @@
 		gap: 1rem;
 	}
 	.big {
-		font-size: 1.9rem;
-		font-weight: 700;
-		color: var(--alpine);
+		font-size: 2rem;
+		font-weight: 500;
+		color: var(--md-sys-color-primary);
 		margin-bottom: 0.75rem;
 	}
 	.big .u {
 		font-size: 0.9rem;
-		font-weight: 600;
-		color: var(--muted);
+		font-weight: 500;
+		color: var(--md-sys-color-on-surface-variant);
 		margin-left: 0.25rem;
 	}
 	.table {
@@ -342,14 +352,14 @@
 	}
 	.thead {
 		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.03em;
+		font-weight: 600;
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
-		color: var(--muted);
+		color: var(--md-sys-color-on-surface-variant);
 	}
 	.jname {
 		font-weight: 600;
-		color: var(--alpine);
+		color: var(--md-sys-color-on-surface);
 	}
 	.num {
 		text-align: right;

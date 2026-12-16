@@ -34,27 +34,29 @@
 		<p class="muted">Sign in to review your ski clips.</p>
 
 		<form onsubmit={submit}>
-			<div class="field">
-				<label for="email">Email</label>
+			<div class="field m3-field">
 				<input
 					id="email"
 					class="input"
 					type="email"
+					placeholder=" "
 					bind:value={email}
 					autocomplete="email"
 					required
 				/>
+				<label class="m3-label" for="email">Email</label>
 			</div>
-			<div class="field">
-				<label for="password">Password</label>
+			<div class="field m3-field">
 				<input
 					id="password"
 					class="input"
 					type="password"
+					placeholder=" "
 					bind:value={password}
 					autocomplete="current-password"
 					required
 				/>
+				<label class="m3-label" for="password">Password</label>
 			</div>
 
 			{#if error}<p class="error-text">{error}</p>{/if}
@@ -80,7 +82,8 @@
 	.panel {
 		width: 100%;
 		max-width: 420px;
-		padding: 2rem;
+		padding: 2.5rem;
+		border-radius: var(--md-sys-shape-corner-xl);
 	}
 	.field {
 		margin-bottom: 1rem;
@@ -88,6 +91,7 @@
 	.btn {
 		width: 100%;
 		margin-top: 0.5rem;
+		min-height: 48px;
 	}
 	.switch {
 		margin-top: 1.25rem;

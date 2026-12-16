@@ -244,19 +244,22 @@
 		flex-wrap: wrap;
 	}
 	.badge.model {
-		color: #a9731a;
-		background: #fcf1dd;
-		border-color: #f0d9a8;
+		color: var(--md-sys-color-on-tertiary-container);
+		background: var(--md-sys-color-tertiary-container);
+		border-color: transparent;
 	}
 	.disclaimer {
-		padding: 0.9rem 1.1rem;
+		padding: 1rem 1.2rem;
 		margin-bottom: 1.5rem;
 		border-left: 4px solid var(--amber);
-		background: #fffdf6;
+		border-radius: var(--md-sys-shape-corner-md);
+		background: var(--md-sys-color-tertiary-container);
+		color: var(--md-sys-color-on-tertiary-container);
 		font-size: 0.92rem;
+		box-shadow: none;
 	}
 	.disclaimer strong {
-		color: var(--alpine);
+		color: var(--md-sys-color-on-tertiary-container);
 	}
 	.layout {
 		display: grid;
@@ -265,7 +268,8 @@
 		align-items: start;
 	}
 	.panel {
-		padding: 1.2rem 1.3rem;
+		padding: 1.3rem 1.4rem;
+		border-radius: var(--md-sys-shape-corner-lg);
 	}
 	.small {
 		font-size: 0.85rem;
@@ -280,18 +284,18 @@
 		display: block;
 	}
 	.course:focus {
-		outline: 2px solid var(--cyan);
+		outline: 2px solid var(--md-sys-color-secondary);
 		outline-offset: 3px;
-		border-radius: 12px;
+		border-radius: var(--md-sys-shape-corner-md);
 	}
 	.piste {
-		fill: #f1f6f9;
-		stroke: var(--line);
+		fill: var(--md-sys-color-surface-container-high);
+		stroke: var(--md-sys-color-outline-variant);
 		stroke-width: 2;
 	}
 	.raceline {
 		fill: none;
-		stroke: var(--cyan);
+		stroke: var(--md-sys-color-secondary);
 		stroke-width: 3.5;
 		stroke-dasharray: 2 7;
 		stroke-linecap: round;
@@ -328,8 +332,12 @@
 		gap: 1.2rem;
 	}
 	.avatar-wrap {
-		background: linear-gradient(180deg, #f5fafc, #eaf2f6);
-		border-radius: var(--radius);
+		background: linear-gradient(
+			180deg,
+			var(--md-sys-color-surface-container),
+			var(--md-sys-color-surface-container-high)
+		);
+		border-radius: var(--md-sys-shape-corner-lg);
 		padding: 0.5rem;
 		max-width: 360px;
 		margin: 0 auto;
@@ -346,16 +354,16 @@
 	}
 	.range {
 		width: 100%;
-		accent-color: var(--cyan);
+		accent-color: var(--md-sys-color-secondary);
 		cursor: pointer;
 	}
 	.phase {
 		font-size: 0.9rem;
-		color: var(--muted);
+		color: var(--md-sys-color-on-surface-variant);
 		margin-top: 0.5rem;
 	}
 	.phase strong {
-		color: var(--alpine);
+		color: var(--md-sys-color-primary);
 	}
 	.footnote {
 		margin-top: 2rem;
@@ -365,9 +373,9 @@
 		padding-top: 1rem;
 	}
 	.footnote code {
-		background: #eef2f5;
+		background: var(--md-sys-color-surface-container-high);
 		padding: 0.05rem 0.3rem;
-		border-radius: 4px;
+		border-radius: var(--md-sys-shape-corner-xs);
 		font-size: 0.9em;
 	}
 	@media (max-width: 860px) {

@@ -16,7 +16,7 @@
 	} = $props();
 </script>
 
-<div class="metric card">
+<div class="metric card filled">
 	<div class="title">{title}</div>
 	{#if value !== undefined}
 		<div class="value">
@@ -33,28 +33,29 @@
 
 <style>
 	.metric {
-		padding: 1.1rem 1.2rem;
+		padding: 1.25rem 1.3rem;
+		border-radius: var(--md-sys-shape-corner-lg);
 		display: flex;
 		flex-direction: column;
 		gap: 0.35rem;
 	}
 	.title {
-		font-size: 0.8rem;
-		font-weight: 700;
-		letter-spacing: 0.03em;
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
-		color: var(--muted);
+		color: var(--md-sys-color-on-surface-variant);
 	}
 	.value {
-		font-size: 1.9rem;
-		font-weight: 700;
-		color: var(--alpine);
+		font-size: 2rem;
+		font-weight: 500;
+		color: var(--md-sys-color-primary);
 		line-height: 1.1;
 	}
 	.unit {
 		font-size: 0.95rem;
-		font-weight: 600;
-		color: var(--muted);
+		font-weight: 500;
+		color: var(--md-sys-color-on-surface-variant);
 		margin-left: 0.25rem;
 	}
 	.hint {

@@ -47,16 +47,16 @@
 	.track {
 		position: relative;
 		height: 12px;
-		border-radius: 999px;
-		background: var(--line);
+		border-radius: var(--md-sys-shape-corner-full);
+		background: var(--md-sys-color-surface-variant);
 		overflow: visible;
 	}
 	.span {
 		position: absolute;
 		top: 0;
 		height: 100%;
-		border-radius: 999px;
-		background: linear-gradient(90deg, var(--cyan), var(--alpine-700));
+		border-radius: var(--md-sys-shape-corner-full);
+		background: linear-gradient(90deg, var(--md-sys-color-secondary), var(--md-sys-color-primary));
 	}
 	.mean {
 		position: absolute;
@@ -72,10 +72,10 @@
 		justify-content: space-between;
 		margin-top: 0.4rem;
 		font-size: 0.78rem;
-		color: var(--muted);
+		color: var(--md-sys-color-on-surface-variant);
 	}
 	.meanlbl {
-		color: var(--amber);
+		color: var(--md-sys-color-tertiary);
 		font-weight: 600;
 	}
 </style>

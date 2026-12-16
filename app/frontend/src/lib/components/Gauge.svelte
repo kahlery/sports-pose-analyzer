@@ -23,14 +23,14 @@
 		<path
 			d="M {cx - r} {cy} A {r} {r} 0 0 1 {cx + r} {cy}"
 			fill="none"
-			stroke="var(--line)"
+			stroke="var(--md-sys-color-surface-variant)"
 			stroke-width="14"
 			stroke-linecap="round"
 		/>
 		<path
 			d="M {cx - r} {cy} A {r} {r} 0 0 1 {cx + r} {cy}"
 			fill="none"
-			stroke="var(--cyan)"
+			stroke="var(--md-sys-color-secondary)"
 			stroke-width="14"
 			stroke-linecap="round"
 			stroke-dasharray="{dash} {circumference}"
@@ -47,7 +47,7 @@
 	}
 	.num {
 		font-size: 30px;
-		font-weight: 700;
-		fill: var(--alpine);
+		font-weight: 600;
+		fill: var(--md-sys-color-primary);
 	}
 </style>
