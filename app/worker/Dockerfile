@@ -12,7 +12,13 @@ RUN apt-get update \
 
 WORKDIR /app
 
-# Install the analyzer package (torch/ultralytics/opencv/numpy come with it).
+# Install CPU-only torch/torchvision first so ultralytics (pulled in by the
+# analyzer package below) reuses this build instead of the default CUDA wheels.
+# The server has no GPU; CARVE_DEVICE stays cpu.
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+# Install the analyzer package (ultralytics/opencv/numpy come with it; torch is
+# already satisfied by the CPU build above).
 COPY pyproject.toml README.md ./
 COPY src ./src
 RUN pip install --no-cache-dir .
